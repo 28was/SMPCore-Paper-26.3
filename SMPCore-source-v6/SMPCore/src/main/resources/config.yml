@@ -1,0 +1,682 @@
+config-version: 3   # bump = SMPCore backs up your old config.yml and writes the new default
+# ===================== SMPCore config (EOKD) =====================
+starting-balance: 500
+teleport-delay-seconds: 0        # 0 = instant teleports (/home, /tpa, /rtp ...). Set 3 for a stand-still warm-up
+
+# Slot limits. EOKD+ / EOKD++ / EOKD+++ are given with the commands of the same name.
+limits:
+  default: {homes: 3,  auction: 20, orders: 20, kit: 5}
+  tier1:   {homes: 30, auction: 60, orders: 60, kit: 15}   # /EOKD+
+  tier2:   {homes: 60, auction: 90, orders: 90, kit: 20}   # /EOKD++
+  tier3:   {homes: 90, auction: 90, orders: 90, kit: 30}   # /EOKD+++
+
+homes-gui:
+  title: "<dark_gray>Homes"
+  show-locked: true
+  locked-hint: "Locked - get EOKD+ for more homes"
+
+auction:
+  duration-hours: 48
+  tax-percent: 0
+
+orders:
+  max-amount: 100000
+
+# /sell works on ANY item. Items not priced below sell for default-price each.
+sell:
+  default-price: 1
+  shard-items-sellable: true    # false = items bought in /shardshop can't be sold (stops shards -> money loops)
+
+# One shard every interval of ONLINE time. Owner + moderator get 2 by default.
+shards:
+  interval-minutes: 5
+  per-interval: {default: 1, moderator: 2, admin: 1, owner: 2}
+
+# /rtp (menu) and /rtpq (quick, overworld, no menu, no warm-up)
+rtp:
+  min-radius: 250
+  radius: {overworld: 5000, nether: 1500, end: 1000}
+
+scoreboard:
+  enabled: true
+  title: "<gradient:#ff9a3c:#ffd93d><bold>EOKD</bold></gradient>"
+  lines:
+    - "<dark_gray>-------------"
+    - "<green><bold>$</bold> <white>Money <green>%money%"
+    - "<aqua><bold>*</bold> <white>Shards <aqua>%shards%"
+    - "<red><bold>></bold> <white>Kills <red>%kills%"
+    - "<red><bold>></bold> <white>Deaths <red>%deaths%"
+    - "<yellow><bold>></bold> <white>Playtime <yellow>%playtime%"
+    - "<gray>"
+    - "<yellow>EOKD.Minekeep.gg"
+
+spawners:
+  interval-seconds: 20     # how often every spawner generates loot
+  mobs-per-cycle: 2        # "mobs" killed per spawner per cycle (multiplied by stack size)
+  capacity-per-spawner: 5000   # max stored items per spawner (multiplied by stack size)
+  max-stack: 1000
+  loot:                    # MATERIAL min max
+    ZOMBIE: ["ROTTEN_FLESH 0 2"]
+    SKELETON: ["BONE 0 2", "ARROW 0 2"]
+    CREEPER: ["GUNPOWDER 0 2"]
+    SPIDER: ["STRING 0 2", "SPIDER_EYE 0 1"]
+    COW: ["BEEF 1 3", "LEATHER 0 2"]
+    PIG: ["PORKCHOP 1 3"]
+    CHICKEN: ["CHICKEN 1 1", "FEATHER 0 2"]
+    BLAZE: ["BLAZE_ROD 0 1"]
+    ENDERMAN: ["ENDER_PEARL 0 1"]
+    IRON_GOLEM: ["IRON_INGOT 3 5", "POPPY 0 2"]
+    WITHER_SKELETON: ["BONE 0 2", "COAL 0 1"]
+
+# Shard tools: 3x3 mining, self-destruct after `hours` (0 = never). Sell axe never expires by default.
+shard-tools:
+  hours: 24
+  sell-axe-hours: 0
+  enchants: ["efficiency 5", "unbreaking 3", "mending 1"]
+
+# Extra sell-only prices (items that are NOT in the shop below). Anything else = sell.default-price.
+sell-prices:
+  POPPY: 1
+
+# Master switch for money under name tags (each player can turn it off in /settings)
+show-player-money: true
+
+# /kit: items given per use. Uses are limited by limits.*.kit above (5 / 15 with EOKD+ / 20 EOKD++ / 30 EOKD+++)
+kit:
+  items:
+    - "COPPER_HELMET 1"
+    - "COPPER_CHESTPLATE 1"
+    - "COPPER_LEGGINGS 1"
+    - "COPPER_BOOTS 1"
+    - "COPPER_SWORD 1"
+    - "COPPER_PICKAXE 1"
+    - "GOLDEN_APPLE 5"
+    - "GOLDEN_CARROT 10"
+    - "TOTEM_OF_UNDYING 5"
+
+# Spawn protection around /setspawn: no building, no damage/PvP, no hunger, no mob spawns, no explosions (ops/staff bypass).
+spawn-zone:
+  enabled: true
+  radius: 50
+  lock-leaving: true   # players inside spawn can only leave with /rtp, /rtpq or by teleporting to someone (/tpa)
+
+# Op-placed special blocks: /specialblock give parkour-start|checkpoint|parkour-finish|spawn|afk
+parkour:
+  reward-money: 100
+  fall-distance: 12    # falling this far below your checkpoint sends you back to it
+afk:
+  interval-seconds: 30 # standing on an AFK block
+  shards: 1
+
+mob-spot:
+  radius: 24
+  max-mobs: 25
+
+# /spawnstash (op): spawner + chest + ender chest + shulker box. "spawner:MOB n" gives spawner items.
+spawn-stash:
+  spawner: SKELETON
+  chest-items: ["spawner:ZOMBIE 2", "spawner:SKELETON 2", "GOLDEN_APPLE 16", "ENDER_PEARL 16"]
+  shulker-items: ["TOTEM_OF_UNDYING 3", "GOLDEN_CARROT 32", "EXPERIENCE_BOTTLE 64"]
+
+# /shop. buy = price to buy (0 = not for sale), sell = what /sell pays. desc = optional lore line.
+# Menus page automatically (45 items per page, 7 categories). Keep each material in ONE category and keep buy > sell.
+# Purchases costing at least confirm-over ask for confirmation first.
+shop:
+  confirm-over: 25000
+  categories:
+    building:
+      name: "<green>Building Blocks"
+      icon: BRICKS
+      items:
+        STONE: {buy: 8, sell: 3}
+        COBBLESTONE: {buy: 5, sell: 2}
+        SMOOTH_STONE: {buy: 10, sell: 4}
+        STONE_BRICKS: {buy: 12, sell: 5}
+        CRACKED_STONE_BRICKS: {buy: 14, sell: 6}
+        MOSSY_STONE_BRICKS: {buy: 14, sell: 6}
+        CHISELED_STONE_BRICKS: {buy: 14, sell: 6}
+        MOSSY_COBBLESTONE: {buy: 10, sell: 4}
+        DEEPSLATE: {buy: 10, sell: 4}
+        COBBLED_DEEPSLATE: {buy: 8, sell: 3}
+        POLISHED_DEEPSLATE: {buy: 12, sell: 5}
+        DEEPSLATE_BRICKS: {buy: 14, sell: 6}
+        DEEPSLATE_TILES: {buy: 16, sell: 6}
+        CRACKED_DEEPSLATE_BRICKS: {buy: 16, sell: 6}
+        CRACKED_DEEPSLATE_TILES: {buy: 18, sell: 7}
+        GRANITE: {buy: 8, sell: 3}
+        DIORITE: {buy: 8, sell: 3}
+        ANDESITE: {buy: 8, sell: 3}
+        POLISHED_GRANITE: {buy: 10, sell: 4}
+        POLISHED_DIORITE: {buy: 10, sell: 4}
+        POLISHED_ANDESITE: {buy: 10, sell: 4}
+        TUFF: {buy: 8, sell: 3}
+        CALCITE: {buy: 12, sell: 5}
+        BRICKS: {buy: 20, sell: 8}
+        MUD_BRICKS: {buy: 20, sell: 8}
+        SANDSTONE: {buy: 12, sell: 5}
+        SMOOTH_SANDSTONE: {buy: 14, sell: 6}
+        CUT_SANDSTONE: {buy: 14, sell: 6}
+        RED_SANDSTONE: {buy: 12, sell: 5}
+        SMOOTH_RED_SANDSTONE: {buy: 14, sell: 6}
+        CUT_RED_SANDSTONE: {buy: 14, sell: 6}
+        QUARTZ_BLOCK: {buy: 160, sell: 64}
+        SMOOTH_QUARTZ: {buy: 170, sell: 68}
+        QUARTZ_BRICKS: {buy: 170, sell: 68}
+        QUARTZ_PILLAR: {buy: 170, sell: 68}
+        CHISELED_QUARTZ_BLOCK: {buy: 170, sell: 68}
+        GLASS: {buy: 15, sell: 6}
+        GLASS_PANE: {buy: 6, sell: 2}
+        TINTED_GLASS: {buy: 60, sell: 24}
+        SAND: {buy: 10, sell: 4}
+        RED_SAND: {buy: 10, sell: 4}
+        GRAVEL: {buy: 10, sell: 4}
+        DIRT: {buy: 4, sell: 2}
+        GRASS_BLOCK: {buy: 8, sell: 3}
+        CLAY: {buy: 20, sell: 8}
+        MUD: {buy: 6, sell: 2}
+        COARSE_DIRT: {buy: 6, sell: 2}
+        PODZOL: {buy: 12, sell: 5}
+        MOSS_BLOCK: {buy: 15, sell: 6}
+        ICE: {buy: 12, sell: 5}
+        PACKED_ICE: {buy: 30, sell: 12}
+        SNOW_BLOCK: {buy: 8, sell: 3}
+        PRISMARINE: {buy: 30, sell: 12}
+        SEA_LANTERN: {buy: 120, sell: 48}
+        HAY_BLOCK: {buy: 40, sell: 16}
+        SCAFFOLDING: {buy: 12, sell: 5}
+        TORCH: {buy: 5, sell: 2}
+        WHITE_CONCRETE: {buy: 25, sell: 10}
+        ORANGE_CONCRETE: {buy: 25, sell: 10}
+        MAGENTA_CONCRETE: {buy: 25, sell: 10}
+        LIGHT_BLUE_CONCRETE: {buy: 25, sell: 10}
+        YELLOW_CONCRETE: {buy: 25, sell: 10}
+        LIME_CONCRETE: {buy: 25, sell: 10}
+        PINK_CONCRETE: {buy: 25, sell: 10}
+        GRAY_CONCRETE: {buy: 25, sell: 10}
+        LIGHT_GRAY_CONCRETE: {buy: 25, sell: 10}
+        CYAN_CONCRETE: {buy: 25, sell: 10}
+        PURPLE_CONCRETE: {buy: 25, sell: 10}
+        BLUE_CONCRETE: {buy: 25, sell: 10}
+        BROWN_CONCRETE: {buy: 25, sell: 10}
+        GREEN_CONCRETE: {buy: 25, sell: 10}
+        RED_CONCRETE: {buy: 25, sell: 10}
+        BLACK_CONCRETE: {buy: 25, sell: 10}
+        TERRACOTTA: {buy: 12, sell: 5}
+        WHITE_TERRACOTTA: {buy: 14, sell: 6}
+        ORANGE_TERRACOTTA: {buy: 14, sell: 6}
+        MAGENTA_TERRACOTTA: {buy: 14, sell: 6}
+        LIGHT_BLUE_TERRACOTTA: {buy: 14, sell: 6}
+        YELLOW_TERRACOTTA: {buy: 14, sell: 6}
+        LIME_TERRACOTTA: {buy: 14, sell: 6}
+        PINK_TERRACOTTA: {buy: 14, sell: 6}
+        GRAY_TERRACOTTA: {buy: 14, sell: 6}
+        LIGHT_GRAY_TERRACOTTA: {buy: 14, sell: 6}
+        CYAN_TERRACOTTA: {buy: 14, sell: 6}
+        PURPLE_TERRACOTTA: {buy: 14, sell: 6}
+        BLUE_TERRACOTTA: {buy: 14, sell: 6}
+        BROWN_TERRACOTTA: {buy: 14, sell: 6}
+        GREEN_TERRACOTTA: {buy: 14, sell: 6}
+        RED_TERRACOTTA: {buy: 14, sell: 6}
+        BLACK_TERRACOTTA: {buy: 14, sell: 6}
+        WHITE_WOOL: {buy: 20, sell: 8}
+        ORANGE_WOOL: {buy: 20, sell: 8}
+        MAGENTA_WOOL: {buy: 20, sell: 8}
+        LIGHT_BLUE_WOOL: {buy: 20, sell: 8}
+        YELLOW_WOOL: {buy: 20, sell: 8}
+        LIME_WOOL: {buy: 20, sell: 8}
+        PINK_WOOL: {buy: 20, sell: 8}
+        GRAY_WOOL: {buy: 20, sell: 8}
+        LIGHT_GRAY_WOOL: {buy: 20, sell: 8}
+        CYAN_WOOL: {buy: 20, sell: 8}
+        PURPLE_WOOL: {buy: 20, sell: 8}
+        BLUE_WOOL: {buy: 20, sell: 8}
+        BROWN_WOOL: {buy: 20, sell: 8}
+        GREEN_WOOL: {buy: 20, sell: 8}
+        RED_WOOL: {buy: 20, sell: 8}
+        BLACK_WOOL: {buy: 20, sell: 8}
+        OAK_PLANKS: {buy: 10, sell: 4}
+        SPRUCE_PLANKS: {buy: 10, sell: 4}
+        BIRCH_PLANKS: {buy: 10, sell: 4}
+        JUNGLE_PLANKS: {buy: 10, sell: 4}
+        ACACIA_PLANKS: {buy: 10, sell: 4}
+        DARK_OAK_PLANKS: {buy: 10, sell: 4}
+        MANGROVE_PLANKS: {buy: 10, sell: 4}
+        CHERRY_PLANKS: {buy: 10, sell: 4}
+        PALE_OAK_PLANKS: {buy: 10, sell: 4}
+        BAMBOO_PLANKS: {buy: 10, sell: 4}
+        OAK_LOG: {buy: 20, sell: 8}
+        SPRUCE_LOG: {buy: 20, sell: 8}
+        BIRCH_LOG: {buy: 20, sell: 8}
+        JUNGLE_LOG: {buy: 20, sell: 8}
+        ACACIA_LOG: {buy: 20, sell: 8}
+        DARK_OAK_LOG: {buy: 20, sell: 8}
+        MANGROVE_LOG: {buy: 20, sell: 8}
+        CHERRY_LOG: {buy: 20, sell: 8}
+        PALE_OAK_LOG: {buy: 20, sell: 8}
+        BAMBOO_BLOCK: {buy: 20, sell: 8}
+        STRIPPED_OAK_LOG: {buy: 22, sell: 9}
+        STRIPPED_SPRUCE_LOG: {buy: 22, sell: 9}
+        STRIPPED_BIRCH_LOG: {buy: 22, sell: 9}
+        STRIPPED_JUNGLE_LOG: {buy: 22, sell: 9}
+        STRIPPED_ACACIA_LOG: {buy: 22, sell: 9}
+        STRIPPED_DARK_OAK_LOG: {buy: 22, sell: 9}
+        STRIPPED_MANGROVE_LOG: {buy: 22, sell: 9}
+        STRIPPED_CHERRY_LOG: {buy: 22, sell: 9}
+        STRIPPED_PALE_OAK_LOG: {buy: 22, sell: 9}
+        STRIPPED_BAMBOO_BLOCK: {buy: 22, sell: 9}
+        OAK_LEAVES: {buy: 8, sell: 3}
+        SPRUCE_LEAVES: {buy: 8, sell: 3}
+        BIRCH_LEAVES: {buy: 8, sell: 3}
+        JUNGLE_LEAVES: {buy: 8, sell: 3}
+        ACACIA_LEAVES: {buy: 8, sell: 3}
+        DARK_OAK_LEAVES: {buy: 8, sell: 3}
+        MANGROVE_LEAVES: {buy: 8, sell: 3}
+        CHERRY_LEAVES: {buy: 8, sell: 3}
+        PALE_OAK_LEAVES: {buy: 8, sell: 3}
+        AZALEA_LEAVES: {buy: 10, sell: 4}
+        FLOWERING_AZALEA_LEAVES: {buy: 12, sell: 5}
+        OAK_STAIRS: {buy: 15, sell: 6}
+        OAK_SLAB: {buy: 8, sell: 3}
+        OAK_FENCE: {buy: 12, sell: 5}
+        OAK_FENCE_GATE: {buy: 20, sell: 8}
+        OAK_DOOR: {buy: 20, sell: 8}
+        OAK_TRAPDOOR: {buy: 20, sell: 8}
+        OAK_BUTTON: {buy: 8, sell: 3}
+        OAK_PRESSURE_PLATE: {buy: 10, sell: 4}
+        SPRUCE_STAIRS: {buy: 15, sell: 6}
+        SPRUCE_SLAB: {buy: 8, sell: 3}
+        SPRUCE_FENCE: {buy: 12, sell: 5}
+        SPRUCE_FENCE_GATE: {buy: 20, sell: 8}
+        SPRUCE_DOOR: {buy: 20, sell: 8}
+        SPRUCE_TRAPDOOR: {buy: 20, sell: 8}
+        SPRUCE_BUTTON: {buy: 8, sell: 3}
+        SPRUCE_PRESSURE_PLATE: {buy: 10, sell: 4}
+        BIRCH_STAIRS: {buy: 15, sell: 6}
+        BIRCH_SLAB: {buy: 8, sell: 3}
+        BIRCH_FENCE: {buy: 12, sell: 5}
+        BIRCH_FENCE_GATE: {buy: 20, sell: 8}
+        BIRCH_DOOR: {buy: 20, sell: 8}
+        BIRCH_TRAPDOOR: {buy: 20, sell: 8}
+        BIRCH_BUTTON: {buy: 8, sell: 3}
+        BIRCH_PRESSURE_PLATE: {buy: 10, sell: 4}
+        JUNGLE_STAIRS: {buy: 15, sell: 6}
+        JUNGLE_SLAB: {buy: 8, sell: 3}
+        JUNGLE_FENCE: {buy: 12, sell: 5}
+        JUNGLE_FENCE_GATE: {buy: 20, sell: 8}
+        JUNGLE_DOOR: {buy: 20, sell: 8}
+        JUNGLE_TRAPDOOR: {buy: 20, sell: 8}
+        JUNGLE_BUTTON: {buy: 8, sell: 3}
+        JUNGLE_PRESSURE_PLATE: {buy: 10, sell: 4}
+        ACACIA_STAIRS: {buy: 15, sell: 6}
+        ACACIA_SLAB: {buy: 8, sell: 3}
+        ACACIA_FENCE: {buy: 12, sell: 5}
+        ACACIA_FENCE_GATE: {buy: 20, sell: 8}
+        ACACIA_DOOR: {buy: 20, sell: 8}
+        ACACIA_TRAPDOOR: {buy: 20, sell: 8}
+        ACACIA_BUTTON: {buy: 8, sell: 3}
+        ACACIA_PRESSURE_PLATE: {buy: 10, sell: 4}
+        DARK_OAK_STAIRS: {buy: 15, sell: 6}
+        DARK_OAK_SLAB: {buy: 8, sell: 3}
+        DARK_OAK_FENCE: {buy: 12, sell: 5}
+        DARK_OAK_FENCE_GATE: {buy: 20, sell: 8}
+        DARK_OAK_DOOR: {buy: 20, sell: 8}
+        DARK_OAK_TRAPDOOR: {buy: 20, sell: 8}
+        DARK_OAK_BUTTON: {buy: 8, sell: 3}
+        DARK_OAK_PRESSURE_PLATE: {buy: 10, sell: 4}
+        MANGROVE_STAIRS: {buy: 15, sell: 6}
+        MANGROVE_SLAB: {buy: 8, sell: 3}
+        MANGROVE_FENCE: {buy: 12, sell: 5}
+        MANGROVE_FENCE_GATE: {buy: 20, sell: 8}
+        MANGROVE_DOOR: {buy: 20, sell: 8}
+        MANGROVE_TRAPDOOR: {buy: 20, sell: 8}
+        MANGROVE_BUTTON: {buy: 8, sell: 3}
+        MANGROVE_PRESSURE_PLATE: {buy: 10, sell: 4}
+        CHERRY_STAIRS: {buy: 15, sell: 6}
+        CHERRY_SLAB: {buy: 8, sell: 3}
+        CHERRY_FENCE: {buy: 12, sell: 5}
+        CHERRY_FENCE_GATE: {buy: 20, sell: 8}
+        CHERRY_DOOR: {buy: 20, sell: 8}
+        CHERRY_TRAPDOOR: {buy: 20, sell: 8}
+        CHERRY_BUTTON: {buy: 8, sell: 3}
+        CHERRY_PRESSURE_PLATE: {buy: 10, sell: 4}
+        PALE_OAK_STAIRS: {buy: 15, sell: 6}
+        PALE_OAK_SLAB: {buy: 8, sell: 3}
+        PALE_OAK_FENCE: {buy: 12, sell: 5}
+        PALE_OAK_FENCE_GATE: {buy: 20, sell: 8}
+        PALE_OAK_DOOR: {buy: 20, sell: 8}
+        PALE_OAK_TRAPDOOR: {buy: 20, sell: 8}
+        PALE_OAK_BUTTON: {buy: 8, sell: 3}
+        PALE_OAK_PRESSURE_PLATE: {buy: 10, sell: 4}
+        BAMBOO_STAIRS: {buy: 15, sell: 6}
+        BAMBOO_SLAB: {buy: 8, sell: 3}
+        BAMBOO_FENCE: {buy: 12, sell: 5}
+        BAMBOO_FENCE_GATE: {buy: 20, sell: 8}
+        BAMBOO_DOOR: {buy: 20, sell: 8}
+        BAMBOO_TRAPDOOR: {buy: 20, sell: 8}
+        BAMBOO_BUTTON: {buy: 8, sell: 3}
+        BAMBOO_PRESSURE_PLATE: {buy: 10, sell: 4}
+        OAK_WOOD: {buy: 24, sell: 10}
+        STRIPPED_OAK_WOOD: {buy: 26, sell: 10}
+        SPRUCE_WOOD: {buy: 24, sell: 10}
+        STRIPPED_SPRUCE_WOOD: {buy: 26, sell: 10}
+        BIRCH_WOOD: {buy: 24, sell: 10}
+        STRIPPED_BIRCH_WOOD: {buy: 26, sell: 10}
+        JUNGLE_WOOD: {buy: 24, sell: 10}
+        STRIPPED_JUNGLE_WOOD: {buy: 26, sell: 10}
+        ACACIA_WOOD: {buy: 24, sell: 10}
+        STRIPPED_ACACIA_WOOD: {buy: 26, sell: 10}
+        DARK_OAK_WOOD: {buy: 24, sell: 10}
+        STRIPPED_DARK_OAK_WOOD: {buy: 26, sell: 10}
+        MANGROVE_WOOD: {buy: 24, sell: 10}
+        STRIPPED_MANGROVE_WOOD: {buy: 26, sell: 10}
+        CHERRY_WOOD: {buy: 24, sell: 10}
+        STRIPPED_CHERRY_WOOD: {buy: 26, sell: 10}
+        PALE_OAK_WOOD: {buy: 24, sell: 10}
+        STRIPPED_PALE_OAK_WOOD: {buy: 26, sell: 10}
+        BAMBOO_MOSAIC: {buy: 14, sell: 6}
+    ores:
+      name: "<aqua>Ores & Minerals"
+      icon: DIAMOND
+      items:
+        COAL: {buy: 25, sell: 10}
+        COAL_BLOCK: {buy: 225, sell: 90}
+        RAW_COPPER: {buy: 20, sell: 8}
+        COPPER_INGOT: {buy: 30, sell: 12}
+        COPPER_BLOCK: {buy: 270, sell: 108}
+        RAW_IRON: {buy: 70, sell: 30}
+        IRON_INGOT: {buy: 100, sell: 50}
+        IRON_BLOCK: {buy: 900, sell: 450}
+        RAW_GOLD: {buy: 150, sell: 60}
+        GOLD_INGOT: {buy: 200, sell: 100}
+        GOLD_BLOCK: {buy: 1800, sell: 900}
+        DIAMOND: {buy: 1000, sell: 500, desc: "Valuable gem."}
+        DIAMOND_BLOCK: {buy: 9000, sell: 4500}
+        EMERALD: {buy: 700, sell: 350, desc: "Valuable gem."}
+        EMERALD_BLOCK: {buy: 6000, sell: 3000}
+        LAPIS_LAZULI: {buy: 15, sell: 6}
+        LAPIS_BLOCK: {buy: 135, sell: 54}
+        REDSTONE: {buy: 15, sell: 6}
+        REDSTONE_BLOCK: {buy: 135, sell: 54}
+        AMETHYST_SHARD: {buy: 25, sell: 10}
+        FLINT: {buy: 8, sell: 3}
+        NETHERITE_SCRAP: {buy: 10000, sell: 5000, desc: "Four scraps + four gold = 1 ingot."}
+        NETHERITE_INGOT: {buy: 30000, sell: 15000, desc: "Upgrades diamond gear."}
+        ANCIENT_DEBRIS: {buy: 12000, sell: 5000, desc: "Smelts into Netherite Scrap."}
+        NETHERITE_BLOCK: {buy: 270000, sell: 135000, desc: "Nine netherite ingots."}
+    nether:
+      name: "<red>Nether Blocks"
+      icon: NETHERRACK
+      items:
+        NETHERRACK: {buy: 15, sell: 6}
+        NETHER_BRICKS: {buy: 40, sell: 16}
+        RED_NETHER_BRICKS: {buy: 50, sell: 20}
+        CRACKED_NETHER_BRICKS: {buy: 45, sell: 18}
+        CHISELED_NETHER_BRICKS: {buy: 45, sell: 18}
+        SOUL_SAND: {buy: 40, sell: 16}
+        SOUL_SOIL: {buy: 40, sell: 16}
+        BASALT: {buy: 20, sell: 8}
+        POLISHED_BASALT: {buy: 25, sell: 10}
+        SMOOTH_BASALT: {buy: 25, sell: 10}
+        BLACKSTONE: {buy: 25, sell: 10}
+        POLISHED_BLACKSTONE: {buy: 30, sell: 12}
+        POLISHED_BLACKSTONE_BRICKS: {buy: 35, sell: 14}
+        GILDED_BLACKSTONE: {buy: 150, sell: 60, desc: "Can drop gold nuggets."}
+        GLOWSTONE: {buy: 160, sell: 64}
+        GLOWSTONE_DUST: {buy: 40, sell: 16}
+        MAGMA_BLOCK: {buy: 100, sell: 40}
+        NETHER_QUARTZ_ORE: {buy: 150, sell: 60}
+        QUARTZ: {buy: 40, sell: 16}
+        NETHER_WART: {buy: 40, sell: 16}
+        NETHER_WART_BLOCK: {buy: 150, sell: 60}
+        WARPED_WART_BLOCK: {buy: 150, sell: 60}
+        SHROOMLIGHT: {buy: 150, sell: 60}
+        CRIMSON_NYLIUM: {buy: 20, sell: 8}
+        WARPED_NYLIUM: {buy: 20, sell: 8}
+        CRIMSON_FUNGUS: {buy: 30, sell: 12}
+        WARPED_FUNGUS: {buy: 30, sell: 12}
+        WEEPING_VINES: {buy: 20, sell: 8}
+        TWISTING_VINES: {buy: 20, sell: 8}
+        CRIMSON_PLANKS: {buy: 12, sell: 5}
+        CRIMSON_STEM: {buy: 25, sell: 10}
+        STRIPPED_CRIMSON_STEM: {buy: 28, sell: 11}
+        CRIMSON_HYPHAE: {buy: 30, sell: 12}
+        STRIPPED_CRIMSON_HYPHAE: {buy: 32, sell: 13}
+        CRIMSON_STAIRS: {buy: 16, sell: 6}
+        CRIMSON_SLAB: {buy: 9, sell: 4}
+        CRIMSON_FENCE: {buy: 14, sell: 6}
+        CRIMSON_FENCE_GATE: {buy: 22, sell: 9}
+        CRIMSON_DOOR: {buy: 22, sell: 9}
+        CRIMSON_TRAPDOOR: {buy: 22, sell: 9}
+        CRIMSON_BUTTON: {buy: 9, sell: 4}
+        CRIMSON_PRESSURE_PLATE: {buy: 11, sell: 4}
+        WARPED_PLANKS: {buy: 12, sell: 5}
+        WARPED_STEM: {buy: 25, sell: 10}
+        STRIPPED_WARPED_STEM: {buy: 28, sell: 11}
+        WARPED_HYPHAE: {buy: 30, sell: 12}
+        STRIPPED_WARPED_HYPHAE: {buy: 32, sell: 13}
+        WARPED_STAIRS: {buy: 16, sell: 6}
+        WARPED_SLAB: {buy: 9, sell: 4}
+        WARPED_FENCE: {buy: 14, sell: 6}
+        WARPED_FENCE_GATE: {buy: 22, sell: 9}
+        WARPED_DOOR: {buy: 22, sell: 9}
+        WARPED_TRAPDOOR: {buy: 22, sell: 9}
+        WARPED_BUTTON: {buy: 9, sell: 4}
+        WARPED_PRESSURE_PLATE: {buy: 11, sell: 4}
+    end:
+      name: "<light_purple>End Blocks"
+      icon: END_STONE
+      items:
+        END_STONE: {buy: 20, sell: 8}
+        END_STONE_BRICKS: {buy: 25, sell: 10}
+        END_STONE_BRICK_STAIRS: {buy: 26, sell: 10}
+        END_STONE_BRICK_SLAB: {buy: 14, sell: 6}
+        END_STONE_BRICK_WALL: {buy: 26, sell: 10}
+        PURPUR_BLOCK: {buy: 30, sell: 12}
+        PURPUR_PILLAR: {buy: 30, sell: 12}
+        PURPUR_STAIRS: {buy: 30, sell: 12}
+        PURPUR_SLAB: {buy: 16, sell: 6}
+        CHORUS_FRUIT: {buy: 30, sell: 12}
+        POPPED_CHORUS_FRUIT: {buy: 20, sell: 8}
+        CHORUS_FLOWER: {buy: 150, sell: 60}
+        CHORUS_PLANT: {buy: 20, sell: 8}
+        END_ROD: {buy: 100, sell: 40}
+    combat:
+      name: "<dark_red>Combat & Equipment"
+      icon: DIAMOND_SWORD
+      items:
+        DIAMOND_HELMET: {buy: 10000, sell: 2500}
+        DIAMOND_CHESTPLATE: {buy: 12000, sell: 4000}
+        DIAMOND_LEGGINGS: {buy: 11000, sell: 3500}
+        DIAMOND_BOOTS: {buy: 8000, sell: 2000}
+        DIAMOND_SWORD: {buy: 5000, sell: 1000}
+        DIAMOND_PICKAXE: {buy: 6000, sell: 1500}
+        DIAMOND_AXE: {buy: 6000, sell: 1500}
+        DIAMOND_SHOVEL: {buy: 3000, sell: 500}
+        DIAMOND_HOE: {buy: 2000, sell: 1000}
+        NETHERITE_HELMET: {buy: 60000, sell: 20000}
+        NETHERITE_CHESTPLATE: {buy: 90000, sell: 30000}
+        NETHERITE_LEGGINGS: {buy: 75000, sell: 25000}
+        NETHERITE_BOOTS: {buy: 60000, sell: 20000}
+        NETHERITE_SWORD: {buy: 45000, sell: 15000}
+        NETHERITE_PICKAXE: {buy: 45000, sell: 15000}
+        NETHERITE_AXE: {buy: 36000, sell: 12000}
+        NETHERITE_SHOVEL: {buy: 24000, sell: 8000}
+        NETHERITE_HOE: {buy: 15000, sell: 5000}
+        IRON_HELMET: {buy: 500, sell: 250}
+        IRON_CHESTPLATE: {buy: 800, sell: 400}
+        IRON_LEGGINGS: {buy: 700, sell: 350}
+        IRON_BOOTS: {buy: 400, sell: 200}
+        IRON_SWORD: {buy: 300, sell: 100}
+        IRON_PICKAXE: {buy: 400, sell: 150}
+        IRON_AXE: {buy: 400, sell: 150}
+        IRON_SHOVEL: {buy: 150, sell: 50}
+        IRON_HOE: {buy: 300, sell: 100}
+        BOW: {buy: 200, sell: 40}
+        CROSSBOW: {buy: 300, sell: 60}
+        TRIDENT: {buy: 20000, sell: 8000, desc: "Throw it or stab with it."}
+        SHIELD: {buy: 200, sell: 80, desc: "Blocks incoming attacks."}
+        ARROW: {buy: 10, sell: 4}
+        SPECTRAL_ARROW: {buy: 25, sell: 10}
+        TOTEM_OF_UNDYING: {buy: 15000, sell: 5000, desc: "Cheats death once."}
+        GOLDEN_APPLE: {buy: 2000, sell: 1000, desc: "Heals and grants absorption."}
+        ENCHANTED_GOLDEN_APPLE: {buy: 25000, sell: 10000, desc: "Huge healing and resistance."}
+        ELYTRA: {buy: 250000, sell: 50000, desc: "Glide across the world."}
+        WIND_CHARGE: {buy: 60, sell: 24}
+        FIREWORK_ROCKET: {buy: 50, sell: 20}
+    farming:
+      name: "<yellow>Farming & Food"
+      icon: WHEAT
+      items:
+        WHEAT_SEEDS: {buy: 5, sell: 2}
+        WHEAT: {buy: 12, sell: 5}
+        CARROT: {buy: 12, sell: 5}
+        POTATO: {buy: 12, sell: 5}
+        BEETROOT: {buy: 12, sell: 5}
+        BEETROOT_SEEDS: {buy: 5, sell: 2}
+        SUGAR_CANE: {buy: 15, sell: 6}
+        SUGAR: {buy: 10, sell: 4}
+        CACTUS: {buy: 10, sell: 4}
+        BAMBOO: {buy: 6, sell: 2}
+        PUMPKIN: {buy: 20, sell: 8}
+        PUMPKIN_SEEDS: {buy: 8, sell: 3}
+        MELON: {buy: 40, sell: 16}
+        MELON_SLICE: {buy: 5, sell: 2}
+        MELON_SEEDS: {buy: 8, sell: 3}
+        COCOA_BEANS: {buy: 15, sell: 6}
+        SWEET_BERRIES: {buy: 8, sell: 3}
+        GLOW_BERRIES: {buy: 10, sell: 4}
+        KELP: {buy: 6, sell: 2}
+        DRIED_KELP: {buy: 8, sell: 3}
+        EGG: {buy: 8, sell: 3}
+        BONE_MEAL: {buy: 10, sell: 4}
+        OAK_SAPLING: {buy: 15, sell: 6}
+        BROWN_MUSHROOM: {buy: 12, sell: 5}
+        RED_MUSHROOM: {buy: 12, sell: 5}
+        HONEYCOMB: {buy: 30, sell: 12}
+        BEEF: {buy: 8, sell: 3}
+        PORKCHOP: {buy: 8, sell: 3}
+        CHICKEN: {buy: 6, sell: 2}
+        MUTTON: {buy: 8, sell: 3}
+        RABBIT: {buy: 8, sell: 3}
+        COD: {buy: 6, sell: 2}
+        SALMON: {buy: 8, sell: 3}
+        BREAD: {buy: 15, sell: 6}
+        COOKED_BEEF: {buy: 20, sell: 8}
+        COOKED_PORKCHOP: {buy: 20, sell: 8}
+        COOKED_CHICKEN: {buy: 15, sell: 6}
+        COOKED_MUTTON: {buy: 18, sell: 7}
+        COOKED_RABBIT: {buy: 18, sell: 7}
+        COOKED_COD: {buy: 12, sell: 5}
+        COOKED_SALMON: {buy: 15, sell: 6}
+        BAKED_POTATO: {buy: 15, sell: 6}
+        APPLE: {buy: 12, sell: 5}
+        GOLDEN_CARROT: {buy: 60, sell: 24}
+        PUMPKIN_PIE: {buy: 30, sell: 12}
+        COOKIE: {buy: 6, sell: 2}
+        CAKE: {buy: 80, sell: 32}
+        MUSHROOM_STEW: {buy: 20, sell: 8}
+        BEETROOT_SOUP: {buy: 20, sell: 8}
+        RABBIT_STEW: {buy: 40, sell: 16}
+        HONEY_BOTTLE: {buy: 40, sell: 16, desc: "Cures poison."}
+    misc:
+      name: "<gold>Miscellaneous"
+      icon: ENDER_PEARL
+      items:
+        ENDER_PEARL: {buy: 500, sell: 200, desc: "Throw to teleport."}
+        BLAZE_ROD: {buy: 750, sell: 375, desc: "Fuel and brewing ingredient."}
+        BLAZE_POWDER: {buy: 400, sell: 160}
+        GUNPOWDER: {buy: 30, sell: 12}
+        STRING: {buy: 12, sell: 5}
+        SLIME_BALL: {buy: 40, sell: 16}
+        LEATHER: {buy: 30, sell: 12}
+        FEATHER: {buy: 8, sell: 3}
+        BONE: {buy: 15, sell: 6}
+        ROTTEN_FLESH: {buy: 6, sell: 2}
+        SPIDER_EYE: {buy: 12, sell: 5}
+        OBSIDIAN: {buy: 250, sell: 100, desc: "Very tough block."}
+        CRYING_OBSIDIAN: {buy: 400, sell: 160, desc: "Used for respawn anchors."}
+        GHAST_TEAR: {buy: 2500, sell: 1000, desc: "Brewing ingredient."}
+        MAGMA_CREAM: {buy: 400, sell: 160}
+        PHANTOM_MEMBRANE: {buy: 600, sell: 240}
+        SHULKER_SHELL: {buy: 6000, sell: 2400, desc: "Crafts shulker boxes."}
+        NETHER_STAR: {buy: 100000, sell: 40000, desc: "Dropped by the Wither."}
+        WITHER_SKELETON_SKULL: {buy: 40000, sell: 16000, desc: "Used to summon the Wither."}
+        EXPERIENCE_BOTTLE: {buy: 300, sell: 120, desc: "Gives experience when thrown."}
+        BOOK: {buy: 40, sell: 16}
+        BOOKSHELF: {buy: 100, sell: 40, desc: "Boosts enchanting."}
+        ENCHANTING_TABLE: {buy: 4000, sell: 1600, desc: "Enchant your gear."}
+        ANVIL: {buy: 400, sell: 160}
+        SPONGE: {buy: 300, sell: 120, desc: "Soaks up water."}
+        TNT: {buy: 150, sell: 60, desc: "Explodes when lit."}
+        HOPPER: {buy: 120, sell: 48, desc: "Moves items between inventories."}
+        CHEST: {buy: 30, sell: 12}
+        TRAPPED_CHEST: {buy: 50, sell: 20, desc: "Chest that emits a redstone signal."}
+        BARREL: {buy: 30, sell: 12}
+        ENDER_CHEST: {buy: 5000, sell: 2000, desc: "Opens your double ender chest."}
+        SHULKER_BOX: {buy: 20000, sell: 8000, desc: "Portable storage."}
+        BEACON: {buy: 150000, sell: 40000, desc: "Gives powerful effects."}
+        END_CRYSTAL: {buy: 5000, sell: 2000, desc: "Explodes when hit."}
+        FURNACE: {buy: 20, sell: 8}
+        BLAST_FURNACE: {buy: 200, sell: 80}
+        PISTON: {buy: 40, sell: 16}
+        STICKY_PISTON: {buy: 60, sell: 24}
+        OBSERVER: {buy: 50, sell: 20}
+        REPEATER: {buy: 40, sell: 16}
+        COMPARATOR: {buy: 60, sell: 24}
+        DISPENSER: {buy: 50, sell: 20}
+        DROPPER: {buy: 40, sell: 16}
+        LEVER: {buy: 10, sell: 4}
+        RAIL: {buy: 8, sell: 3}
+        POWERED_RAIL: {buy: 60, sell: 24}
+        MINECART: {buy: 60, sell: 24}
+        NOTE_BLOCK: {buy: 30, sell: 12}
+        REDSTONE_LAMP: {buy: 40, sell: 16}
+        DAYLIGHT_DETECTOR: {buy: 80, sell: 32}
+        TARGET: {buy: 40, sell: 16}
+        FISHING_ROD: {buy: 60, sell: 24}
+        FLINT_AND_STEEL: {buy: 80, sell: 32}
+        SHEARS: {buy: 100, sell: 40}
+        BUCKET: {buy: 120, sell: 48}
+        WATER_BUCKET: {buy: 140, sell: 56}
+        LAVA_BUCKET: {buy: 200, sell: 80}
+        LEAD: {buy: 40, sell: 16}
+        NAME_TAG: {buy: 300, sell: 120}
+        SADDLE: {buy: 500, sell: 200}
+
+# /shardshop. Entry types:  tool: pickaxe|axe|shovel|sellaxe   item: MATERIAL (+ amount, name, enchants)
+#   spawner: MOB    command: "console command with %player%"   (icon + name are used for commands)
+# Purchases costing at least confirm-over shards ask for confirmation. Prices are examples - edit freely.
+shard-shop:
+  confirm-over: 0     # 0 = buy instantly (no confirmation screen). Set e.g. 500 to confirm expensive purchases
+  items:
+    shard-pickaxe: {tool: pickaxe, cost: 1500}
+    shard-axe: {tool: axe, cost: 1000}
+    shard-shovel: {tool: shovel, cost: 1000}
+    sell-axe: {tool: sellaxe, cost: 2000}
+    money-100k: {name: "<gold>$100,000", icon: GOLD_INGOT, cost: 50, command: "eco give %player% 100000"}
+    money-1m: {name: "<gold>$1,000,000", icon: GOLD_BLOCK, cost: 500, command: "eco give %player% 1000000"}
+    netherite-helmet: {item: NETHERITE_HELMET, cost: 750, enchants: ["protection 4", "unbreaking 3", "mending 1"]}
+    netherite-chestplate: {item: NETHERITE_CHESTPLATE, cost: 750, enchants: ["protection 4", "unbreaking 3", "mending 1"]}
+    netherite-leggings: {item: NETHERITE_LEGGINGS, cost: 750, enchants: ["protection 4", "unbreaking 3", "mending 1"]}
+    netherite-boots: {item: NETHERITE_BOOTS, cost: 750, enchants: ["protection 4", "unbreaking 3", "mending 1"]}
+    netherite-sword-plain: {name: "<white>Netherite Sword <gray>(unenchanted)", item: NETHERITE_SWORD, cost: 400}
+    netherite-pickaxe-plain: {name: "<white>Netherite Pickaxe <gray>(unenchanted)", item: NETHERITE_PICKAXE, cost: 300}
+    netherite-axe-plain: {name: "<white>Netherite Axe <gray>(unenchanted)", item: NETHERITE_AXE, cost: 250}
+    netherite-shovel-plain: {name: "<white>Netherite Shovel <gray>(unenchanted)", item: NETHERITE_SHOVEL, cost: 200}
+    netherite-hoe-plain: {name: "<white>Netherite Hoe <gray>(unenchanted)", item: NETHERITE_HOE, cost: 150}
+    netherite-sword: {name: "<white>Netherite Sword <gray>(enchanted)", item: NETHERITE_SWORD, cost: 1500, enchants: ["sharpness 5", "unbreaking 3", "mending 1", "looting 3", "fire_aspect 2", "sweeping_edge 3"]}
+    netherite-pickaxe-silk: {name: "<white>Netherite Pickaxe <gray>(Silk Touch)", item: NETHERITE_PICKAXE, cost: 1000, enchants: ["efficiency 5", "unbreaking 3", "mending 1", "silk_touch 1"]}
+    netherite-pickaxe-fortune: {name: "<white>Netherite Pickaxe <gray>(Fortune)", item: NETHERITE_PICKAXE, cost: 1000, enchants: ["efficiency 5", "unbreaking 3", "mending 1", "fortune 3"]}
+    netherite-axe: {name: "<white>Netherite Axe <gray>(enchanted)", item: NETHERITE_AXE, cost: 600, enchants: ["efficiency 5", "unbreaking 3", "mending 1", "sharpness 5"]}
+    netherite-shovel: {name: "<white>Netherite Shovel <gray>(enchanted)", item: NETHERITE_SHOVEL, cost: 800, enchants: ["efficiency 5", "unbreaking 3", "mending 1"]}
+    netherite-hoe: {name: "<white>Netherite Hoe <gray>(enchanted)", item: NETHERITE_HOE, cost: 500, enchants: ["efficiency 5", "unbreaking 3", "mending 1", "fortune 3"]}
+    netherite-spear: {item: NETHERITE_SPEAR, cost: 1500, enchants: ["unbreaking 3", "mending 1"]}
+    bow: {item: BOW, cost: 500, enchants: ["power 5", "punch 2", "flame 1", "unbreaking 3", "mending 1"]}
+    crossbow: {item: CROSSBOW, cost: 500, enchants: ["quick_charge 3", "piercing 4", "unbreaking 3", "mending 1"]}
+    mace: {item: MACE, cost: 2000, enchants: ["density 5", "wind_burst 3", "unbreaking 3", "mending 1"]}
+    elytra: {item: ELYTRA, cost: 1500, enchants: ["unbreaking 3", "mending 1"]}
+    zombie-spawner: {name: "<green>Zombie Spawner", icon: SPAWNER, cost: 300, spawner: ZOMBIE}
+    skeleton-spawner: {name: "<white>Skeleton Spawner", icon: SPAWNER, cost: 400, spawner: SKELETON}
+    cow-spawner: {name: "<gold>Cow Spawner", icon: SPAWNER, cost: 250, spawner: COW}
+    blaze-spawner: {name: "<red>Blaze Spawner", icon: SPAWNER, cost: 600, spawner: BLAZE}
+    iron-golem-spawner: {name: "<gray>Iron Golem Spawner", icon: SPAWNER, cost: 800, spawner: IRON_GOLEM}
