@@ -1,0 +1,131 @@
+name: SMPCore
+version: 1.0.0
+main: dev.smpcore.SMPCore
+api-version: '26.1'
+description: Donut-style SMP core - economy, homes, AH, orders, shop, spawners, shards, ranks, friends, staff.
+commands:
+  balance:
+    description: Check your balance
+    aliases: [bal, money]
+  pay:
+    description: Pay another player
+  sethome:
+    description: Set a home
+  home:
+    description: Teleport to a home
+  delhome:
+    description: Delete a home
+  homes:
+    description: List your homes
+  shop:
+    description: Open the shop
+  sell:
+    description: Sell items
+  auction:
+    description: Auction house
+    aliases: [ah]
+  order:
+    description: Buy orders
+    aliases: [orders]
+  stash:
+    description: Collect items waiting for you
+  friend:
+    description: Manage friends
+  friends:
+    description: List friends
+  staff:
+    description: Staff panel
+    aliases: [stf]
+  rank:
+    description: Set a player's rank (operators)
+  shards:
+    description: Shard balance
+    aliases: [shard]
+  shardshop:
+    description: Spend shards
+  add:
+    description: "/add shards|money <player> <amount> (operators)"
+  "eokd+":
+    description: Give EOKD+ perks (operators)
+    aliases: [eokdplus]
+  "eokd++":
+    description: Give EOKD++ perks (operators)
+    aliases: [eokdplusplus]
+  "eokd+++":
+    description: Give EOKD+++ perks (operators)
+    aliases: [eokdplusplusplus]
+  eokd:
+    description: EOKD tier admin (reset/info)
+  spawner:
+    description: Give spawners (operators)
+  spawn:
+    description: Teleport to spawn
+  setspawn:
+    description: Set spawn (operators)
+  eco:
+    description: Economy admin (operators)
+  smpcore:
+    description: Reload SMPCore
+  tpa:
+    description: Ask to teleport to a player
+  tpahere:
+    description: Ask a player to teleport to you
+    aliases: [tpah]
+  tpaccept:
+    description: Accept a teleport request
+    aliases: [tpyes]
+  tpdeny:
+    description: Deny a teleport request
+    aliases: [tpno]
+  rtp:
+    description: Random teleport menu
+  rtpq:
+    description: Quick random teleport
+  settings:
+    description: Your settings
+  mannequin:
+    description: Get placeable mannequins (operators)
+  enderchest:
+    description: Open your double ender chest
+    aliases: [ec]
+  worth:
+    description: See what the item in your hand sells for
+  kit:
+    description: Claim your kit
+  spawnstash:
+    description: Place a stash (spawner, chests, shulker) in front of you
+    aliases: [stashspawn]
+  checkpoint:
+    description: Return to your parkour checkpoint
+    aliases: [cp]
+  parkour:
+    description: Parkour info
+  specialblock:
+    description: Get special blocks (operators)
+    aliases: [sb]
+  baltop:
+    description: Richest players
+    aliases: [balancetop]
+  back:
+    description: Return to your previous location
+  warp:
+    description: Teleport to a warp
+  warps:
+    description: List warps
+  setwarp:
+    description: Create a warp (operators)
+  delwarp:
+    description: Delete a warp (operators)
+permissions:
+  smpcore.sellaxe:
+    description: Use the Sell Axe
+    default: true
+  smpcore.shardtools:
+    description: Use shard tools (3x3 mining)
+    default: true
+  smpcore.spawnstash:
+    description: Use /spawnstash
+    default: op
+  smpcore.spawn.bypass:
+    description: Ignore spawn protection and the spawn leave-lock
+    default: op
